@@ -525,6 +525,14 @@ export function ArticleList({
           break;
         case 'j':
         case 'ArrowDown': {
+          if (selectedId && e.key === 'ArrowDown') {
+            const articleScroll = document.querySelector<HTMLElement>('[data-article-scroll]');
+            if (articleScroll) {
+              e.preventDefault();
+              articleScroll.scrollBy({ top: 40 });
+              break;
+            }
+          }
           e.preventDefault();
           const next = Math.min(cursor + 1, rows.length - 1);
           cursorMoved.current = true;
