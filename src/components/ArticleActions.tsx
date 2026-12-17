@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { setStarred } from '@/app/actions/articles';
 
 /**
@@ -90,6 +90,7 @@ function Toggle({
 }) {
   const [shown, setShown] = useState(active);
   const [pending, startTransition] = useTransition();
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   // サーバーから新しい値が来たらそちらに合わせる。
   //
@@ -127,9 +128,30 @@ function Toggle({
     });
   };
 
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== ' ' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || pending) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, button, [contenteditable="true"]')) return;
+
+      // bar と nav は同時に描画されるため、表示中のスターだけがショートカットを受ける。
+      const button = buttonRef.current;
+      if (!button?.getClientRects().length) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      button.click();
+    }
+
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [pending]);
+
   if (variant === 'nav') {
     return (
       <button
+        ref={buttonRef}
         type="button"
         aria-pressed={shown}
         disabled={pending}
@@ -150,6 +172,7 @@ function Toggle({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       // 支援技術にも状態が伝わるようにする。色だけだと読み上げに出ない。
       aria-pressed={shown}

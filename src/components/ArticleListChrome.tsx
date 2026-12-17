@@ -17,9 +17,10 @@ import type { FeedRow, FolderRow, View } from '@/lib/types';
  * 増やしたら両方直すこと。
  */
 export const SHORTCUTS: [string, string][] = [
-  ['j / ↓', '一覧で次へ'],
+  ['j / ↓', '一覧で次へ（記事中は下へスクロール）'],
   ['k / ↑', '一覧で前へ'],
   ['o / Enter', '開く'],
+  ['Space', '記事を開く（記事中はスター）'],
   ['→ / ←', '開いたまま次／前の記事へ'],
   ['Esc', '記事を閉じる'],
   ['m', '既読・未読'],
